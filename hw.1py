@@ -1,0 +1,50 @@
+# Store the names in this file.
+filename = "namesandlastnames.txt"
+
+try:
+    # Create the file only if it does not already exist.
+    with open(filename, "x", encoding="utf-8"):
+        pass
+except FileExistsError:
+    # Keep the existing file and its contents.
+    pass
+
+# Load existing entries so they stay in the list and numbering can continue.
+with open(filename, "r", encoding="utf-8") as file:
+    names = [line.rstrip("\n") for line in file if line.strip()]
+
+# Find the next number after the highest numbered entry already saved.
+number = 1
+for item in names:
+    saved_number, separator, _ = item.partition(". ")
+    if separator and saved_number.isdigit():
+        number = max(number, int(saved_number) + 1)
+
+# Open in append mode so new entries are added without erasing old ones.
+with open(filename, "a", encoding="utf-8") as file:
+    while True:
+        # Ask for a first name; typing "exit" prints the list and stops.
+        name = input("შეიყვანეთ სახელი (or 'exit' to quit): ")
+        if name == "exit":
+            print("სია:")
+            for item in names:
+                print(item)
+            break
+
+        # Ask for a surname; typing "exit" stops without saving an incomplete entry.
+        surname = input("შეიყვანეთ გვარი: ")
+        if surname == "exit":
+            break
+
+        # Number and save the complete name, then add it to the in-memory list.
+        entry = f"{number}. {name} {surname}"
+        names.append(entry)
+        file.write(entry + "\n")
+
+        # Display all entries collected or loaded so far.
+        print("სია:")
+        for item in names:
+            print(item)
+
+        # Use the next number for the next entry.
+        number += 1
